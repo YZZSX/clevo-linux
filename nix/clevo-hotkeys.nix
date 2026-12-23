@@ -24,10 +24,11 @@ stdenv.mkDerivation {
     # 树外模块没有 .cer 会让那步 `cat` 直接失败，连带整个 toplevel/ISO 挂掉。
     #
     # 关键：modules.order 记的是**未压缩名**（xxx.ko），而内核若开了
-    # CONFIG_MODULE_COMPRESS_XZ，落地文件是 xxx.ko.xz。所以 .cer 必须按
-    # "${k%.xz}.cer" 生成，否则名字对不上，cat 依旧找不到。
+    # CONFIG_MODULE_COMPRESS_XZ，落地文件是 xxx.ko.xz。所以 .cer 要按
+    # 「去掉 .xz 再拼 .cer」生成，否则名字对不上，cat 依旧找不到。
+    # 注意 Nix 缩进字符串里 shell 的 ${...} 必须写成 ''${...}，否则被 Nix 插值。
     find $out \( -name '*.ko' -o -name '*.ko.xz' \) | while read -r k; do
-      : > "${k%.xz}.cer"
+      : > "''${k%.xz}.cer"
     done
 
     runHook postInstall

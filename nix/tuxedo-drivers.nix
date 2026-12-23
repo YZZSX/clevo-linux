@@ -41,9 +41,10 @@ stdenv.mkDerivation (finalAttrs: {
 
     # 见 clevo-hotkeys.nix 同一处注释：nixpkgs 内核精简阶段要对 modules.order 里
     # 每个 <ko> 做 `cat <ko>.cer > modules.cer`。modules.order 记的是未压缩名，
-    # 而 CONFIG_MODULE_COMPRESS_XZ 下落地是 .ko.xz，所以按 "${k%.xz}.cer" 补。
+    # 而 CONFIG_MODULE_COMPRESS_XZ 下落地是 .ko.xz，所以按「去掉 .xz 再拼 .cer」补。
+    # 注意 Nix 缩进字符串里 shell 的 ${...} 必须写成 ''${...}，否则被 Nix 插值。
     find $out \( -name '*.ko' -o -name '*.ko.xz' \) | while read -r k; do
-      : > "${k%.xz}.cer"
+      : > "''${k%.xz}.cer"
     done
 
     runHook postInstall
