@@ -46,6 +46,8 @@ stdenv.mkDerivation (finalAttrs: {
     homepage = "https://github.com/tuxedocomputers/tuxedo-drivers";
     license = lib.licenses.gpl2Plus;
     platforms = lib.platforms.linux;
-    broken = kernel.kernelOlderThan "5.3";
+    # kernelOlderThan 不存在于 nixpkgs 的 kernel 属性里（会直接求值失败
+    # attribute 'kernelOlderThan' missing），版本比较用 lib.versionOlder + kernel.version。
+    broken = lib.versionOlder kernel.version "5.3";
   };
 })
