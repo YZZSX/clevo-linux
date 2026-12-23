@@ -132,7 +132,21 @@ git push origin main && git push gitee main   # 等价的手写版
 克隆用哪个都行；国内网络建议 Gitee，`flake` 输入默认也指向 Gitee：
 
 ```nix
-clevo-linux = { url = "git+https://gitee.com/aviods/clevo-linux"; flake = false; };
+# 任何 flake 里这样接（仓库自带 flake，导出 nixosModules.default）
+clevo-linux = {
+  url = "git+https://gitee.com/aviods/clevo-linux";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+# 然后 imports = [ inputs.clevo-linux.nixosModules.default ];
+# 选项：services.clevo-control.{enable, extraGroups, hotkeys.{enable,keymap}, fanCurve.*}
+```
+
+单机不接 NixOS 模块也能用包：
+
+```sh
+nix build .#clevoctl        # 用户态控制
+nix build .#clevo-hotkeys   # 内核模块（跟着调用方内核走）
+nix build .#tuxedo-drivers  # clevo_wmi / clevo_acpi / tuxedo_io 等
 ```
 
 ## License
