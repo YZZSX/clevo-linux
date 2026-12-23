@@ -4,13 +4,13 @@
 #   Power Modes / Fan Speed / LED Keyboard / 摄像头·飞行模式·触控板开关
 # 接到 Linux 上。通道 = tuxedocomputers/tuxedo-drivers 的 clevo_wmi + tuxedo_io。
 #
-# 没上机验证过（写这文件的机器没有 DRM/没有 Clevo EC），先跑 ../probe-clevo.sh。
+# 没上机验证过（写这文件的机器没有 DRM/没有 Clevo EC），先跑 scripts/probe-clevo.sh。
 
 let
   cfg = config.services.clevo-control;
 
   clevoctl = pkgs.writeShellScriptBin "clevoctl" ''
-    exec ${pkgs.python3}/bin/python3 ${../clevoctl.py} "$@"
+    exec ${pkgs.python3}/bin/python3 ${../clevoctl/clevoctl.py} "$@"
   '';
 
   # 用户态风扇曲线：读 hwmon 最高温 -> 查表 -> 写 EC。
