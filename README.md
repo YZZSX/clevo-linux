@@ -115,14 +115,24 @@ sudo dmesg -w | grep 事件          # 或者 scripts/learn-hotkeys.sh
 - **Per-Key 灯效**（7 种效果）逻辑在 Windows UWP 应用里，Linux 侧只有亮度。
 - 亮度 / 音量那几个 Fn 键**本来就能用**（EC 直出 PS/2 码），不需要本项目。
 
-## 双托管：Gitee + GitHub
+## 双托管：GitHub + Gitee
 
-同一份提交同时推到 Gitee（主）和 GitHub（镜像）：
+两个远端都是公开的，同一份提交两边都推（默认双推，允许偶发落后，不做后台镜像）：
+
+| 远端名 | 地址 |
+|---|---|
+| `origin` | https://github.com/YZZSX/clevo-linux （GitHub） |
+| `gitee` | https://gitee.com/aviods/clevo-linux （Gitee，国内快） |
 
 ```sh
-git remote add gitee  https://gitee.com/YZZSX/clevo-linux.git
-git remote add github https://github.com/YZZSX/clevo-linux.git
 ./scripts/mirror.sh            # 一条命令两个远端都推
+git push origin main && git push gitee main   # 等价的手写版
+```
+
+克隆用哪个都行；国内网络建议 Gitee，`flake` 输入默认也指向 Gitee：
+
+```nix
+clevo-linux = { url = "git+https://gitee.com/aviods/clevo-linux"; flake = false; };
 ```
 
 ## License
