@@ -22,8 +22,13 @@ stdenv.mkDerivation {
     # NixOS 在内核 dev/src 精简阶段会把 modules.order 里每个模块的 <ko>.cer
     # 拼进 modules.cer（nixpkgs pkgs/os-specific/linux/kernel/build.nix）。
     # 树外模块没有 .cer 会让那步 `cat` 直接失败，连带整个 toplevel/ISO 挂掉。
-    # 这里补同名占位文件；该 .cer 拼完即被删除，不影响产物。
-    for ko in $(find $out -name '*.ko'); do : > "$ko.cer"; done
+    #
+    # 关键：modules.order 记的是**未压缩名**（xxx.ko），而内核若开了
+    # CONFIG_MODULE_COMPRESS_XZ，落地文件是 xxx.ko.xz。所以 .cer 必须按
+    # "${k%.xz}.cer" 生成，否则名字对不上，cat 依旧找不到。
+    find $out \( -name '*.ko' -o -name '*.ko.xz' \) | while read -r k; do
+      : > "${k%.xz}.cer"
+    done
 
     runHook postInstall
   '';

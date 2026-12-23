@@ -40,8 +40,11 @@ stdenv.mkDerivation (finalAttrs: {
       modules_install
 
     # 见 clevo-hotkeys.nix 同一处注释：nixpkgs 内核精简阶段要对 modules.order 里
-    # 每个 <ko> 做 `cat <ko>.cer > modules.cer`，树外模块缺 .cer 会连带整个 ISO 失败。
-    for ko in $(find $out -name '*.ko'); do : > "$ko.cer"; done
+    # 每个 <ko> 做 `cat <ko>.cer > modules.cer`。modules.order 记的是未压缩名，
+    # 而 CONFIG_MODULE_COMPRESS_XZ 下落地是 .ko.xz，所以按 "${k%.xz}.cer" 补。
+    find $out \( -name '*.ko' -o -name '*.ko.xz' \) | while read -r k; do
+      : > "${k%.xz}.cer"
+    done
 
     runHook postInstall
   '';
