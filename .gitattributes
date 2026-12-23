@@ -1,0 +1,11 @@
+# 这个仓库里所有要被 shell / make / 编译器直接读的文本文件一律 LF。
+# Windows 上 core.autocrlf=true 会把它们改成 CRLF，轻则脚本报 "$'\r': command not found"，
+# 重则 make 把 \r 当命令内容。这里钉死，免得换机器 clone 就坏。
+*.sh        text eol=lf
+*.nix       text eol=lf
+*.c         text eol=lf
+*.h         text eol=lf
+*.conf      text eol=lf
+Makefile    text eol=lf
+*.md        text eol=lf
+LICENSE     text eol=lf
