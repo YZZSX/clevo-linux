@@ -115,6 +115,16 @@ sudo dmesg -w | grep 事件          # 或者 scripts/learn-hotkeys.sh
 - **Per-Key 灯效**（7 种效果）逻辑在 Windows UWP 应用里，Linux 侧只有亮度。
 - 亮度 / 音量那几个 Fn 键**本来就能用**（EC 直出 PS/2 码），不需要本项目。
 
+## 双托管：Gitee + GitHub
+
+同一份提交同时推到 Gitee（主）和 GitHub（镜像）：
+
+```sh
+git remote add gitee  https://gitee.com/YZZSX/clevo-linux.git
+git remote add github https://github.com/YZZSX/clevo-linux.git
+./scripts/mirror.sh            # 一条命令两个远端都推
+```
+
 ## License
 
 GPL-2.0-only
