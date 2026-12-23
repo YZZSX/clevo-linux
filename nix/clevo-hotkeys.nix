@@ -18,6 +18,13 @@ stdenv.mkDerivation {
     runHook preInstall
     install -D clevo_hotkeys.ko \
       $out/lib/modules/${kernel.modDirVersion}/extra/clevo_hotkeys.ko
+
+    # NixOS 在内核 dev/src 精简阶段会把 modules.order 里每个模块的 <ko>.cer
+    # 拼进 modules.cer（nixpkgs pkgs/os-specific/linux/kernel/build.nix）。
+    # 树外模块没有 .cer 会让那步 `cat` 直接失败，连带整个 toplevel/ISO 挂掉。
+    # 这里补同名占位文件；该 .cer 拼完即被删除，不影响产物。
+    for ko in $(find $out -name '*.ko'); do : > "$ko.cer"; done
+
     runHook postInstall
   '';
 
