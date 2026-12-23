@@ -1,0 +1,51 @@
+{ lib
+, stdenv
+, fetchFromGitHub
+, kernel
+}:
+
+# tuxedo-drivers：TUXEDO 自家的树外模块集。里面 clevo_wmi / clevo_acpi / tuxedo_io
+# 这三个本来就是给 Clevo 模具写的（TUXEDO 机器就是 Clevo 准系统），
+# 而且 clevo_wmi 只查 WMI GUID、不查 DMI 厂商串，所以非 TUXEDO 的 Clevo 也能用。
+# 只有 tuxedo_keyboard / nb04 / nb05 那几支被 tuxedo_is_compatible() 门住（会 -ENODEV，无害）。
+stdenv.mkDerivation (finalAttrs: {
+  pname = "tuxedo-drivers";
+  version = "4.26.1";
+
+  src = fetchFromGitHub {
+    owner = "tuxedocomputers";
+    repo = "tuxedo-drivers";
+    rev = "be20bb8a180ce265f0bf189e9f6e1046bdf908fb"; # 2026-12-17
+    # 这个 hash 是 NAR 哈希（fetchTarball/fetchzip 认的那个），已用
+    # builtins.fetchTarball 实测取过一次，不是 tarball 文件哈希。
+    hash = "sha256-fxJEYDkN6ASyio0RJLC4kOVUeAKIPralYQsfLhZ8sCI=";
+  };
+
+  nativeBuildInputs = kernel.moduleBuildDependencies;
+
+  # 顶层 Makefile 写的是 KDIR := /lib/modules/$(shell uname -r)/build
+  # GNU make 里命令行赋值能盖掉 := 赋值，所以 KDIR= 传得进去。
+  makeFlags = [
+    "KDIR=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+    "KERNELRELEASE=${kernel.modDirVersion}"
+  ];
+
+  # 不用上游 `make install`：它会 `cp -r usr /`，而仓库里没有 usr/ 目录，必炸。
+  installPhase = ''
+    runHook preInstall
+    make -C ${kernel.dev}/lib/modules/${kernel.modDirVersion}/build \
+      M=$PWD \
+      INSTALL_MOD_PATH=$out \
+      DEPMOD=true \
+      modules_install
+    runHook postInstall
+  '';
+
+  meta = {
+    description = "TUXEDO/Clevo drivers (clevo_wmi, clevo_acpi, tuxedo_io, keyboard backlight, iTE RGB)";
+    homepage = "https://github.com/tuxedocomputers/tuxedo-drivers";
+    license = lib.licenses.gpl2Plus;
+    platforms = lib.platforms.linux;
+    broken = kernel.kernelOlderThan "5.3";
+  };
+})
